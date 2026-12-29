@@ -34,6 +34,7 @@
 
     <!-- Scan -->
     <section id="view-scan" class="hidden">
+      <p class="staff-name">En caja: <strong id="staff-current"></strong></p>
       <div class="card">
         <h2>Buscar cliente</h2>
         <p class="muted">Escanea el QR del celular del cliente o escribe su código.</p>
@@ -59,6 +60,33 @@
           <button class="btn secondary" type="button" id="redeem-btn">Canjear premio</button>
         </div>
         <p class="msg" id="action-msg" aria-live="polite"></p>
+      </div>
+
+      <div class="card hidden" id="admin">
+        <h2>Administración</h2>
+        <p class="muted">Solo se ve con tu PIN de administrador.</p>
+
+        <div class="new-pin hidden" id="new-pin" aria-live="polite">
+          <strong id="new-pin-name"></strong>
+          <span id="new-pin-value"></span>
+          <small>Anótalo ahora: no se vuelve a mostrar.</small>
+          <button class="btn small" type="button" id="new-pin-close">Ya lo anoté</button>
+        </div>
+
+        <h3>Cajeros</h3>
+        <ul class="plain-list" id="staff-list"></ul>
+        <form id="staff-form">
+          <label for="staff-name">Agregar cajero</label>
+          <div class="copy-field">
+            <input id="staff-name" autocomplete="off" maxlength="40" placeholder="Nombre" required />
+            <button class="btn" type="submit" id="staff-add">Crear PIN</button>
+          </div>
+        </form>
+        <p class="msg error" id="admin-msg" aria-live="polite"></p>
+
+        <h3>Últimos movimientos</h3>
+        <ul class="plain-list events" id="event-list"></ul>
+        <button class="btn secondary" type="button" id="admin-refresh">Actualizar</button>
       </div>
 
       <button class="btn ghost" type="button" id="logout-btn">Salir de la caja</button>

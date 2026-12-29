@@ -1,4 +1,5 @@
 import { rpc, friendlyError } from './api.js';
+import { hideNewPin, loadAdmin, setupAdmin } from './admin.js';
 
 // The PIN lives only in this tab's session and is re-checked by the database on every action.
 const PIN_KEY = 'qtp_staff_pin';
@@ -6,6 +7,7 @@ const $ = (id) => document.getElementById(id);
 
 let currentCode = null;
 let scanner = null;
+let isOwner = false;
 
 const pin = () => sessionStorage.getItem(PIN_KEY);
 
@@ -17,6 +19,27 @@ function setMsg(id, text, kind = 'error') {
 function showScanView(on) {
   $('view-pin').classList.toggle('hidden', on);
   $('view-scan').classList.toggle('hidden', !on);
+}
+
+function enter(staff) {
+  isOwner = staff.is_owner;
+  $('staff-current').textContent = staff.name;
+  $('admin').classList.toggle('hidden', !isOwner);
+  setMsg('pin-msg', '');
+  showScanView(true);
+  if (isOwner) loadAdmin();
+}
+
+function leave() {
+  sessionStorage.removeItem(PIN_KEY);
+  currentCode = null;
+  isOwner = false;
+  hideNewPin();
+  $('staff-list').replaceChildren();
+  $('event-list').replaceChildren();
+  $('admin').classList.add('hidden');
+  $('customer-card').classList.add('hidden');
+  showScanView(false);
 }
 
 function renderCustomer(data) {
@@ -33,8 +56,8 @@ function renderCustomer(data) {
 
 function handleAuthError(err) {
   if (/pin_invalid|pin_locked/.test(err.message)) {
-    sessionStorage.removeItem(PIN_KEY);
-    showScanView(false);
+    stopScanner();
+    leave();
     setMsg('pin-msg', friendlyError(err));
     return true;
   }
@@ -45,11 +68,11 @@ async function onPin(e) {
   e.preventDefault();
   $('pin-btn').disabled = true;
   try {
-    await rpc('staff_verify_pin', { p_pin: $('pin').value });
-    sessionStorage.setItem(PIN_KEY, $('pin').value);
+    const typed = $('pin').value.trim();
+    const staff = await rpc('staff_verify_pin', { p_pin: typed });
+    sessionStorage.setItem(PIN_KEY, typed);
     $('pin').value = '';
-    setMsg('pin-msg', '');
-    showScanView(true);
+    enter(staff);
   } catch (err) {
     setMsg('pin-msg', friendlyError(err));
   } finally {
@@ -78,6 +101,7 @@ async function act(fn, okText) {
     const data = await rpc(fn, { p_pin: pin(), p_code: currentCode });
     renderCustomer(data);
     setMsg('action-msg', okText(data), 'ok');
+    if (isOwner) loadAdmin();
   } catch (err) {
     if (!handleAuthError(err)) setMsg('action-msg', friendlyError(err));
   } finally {
@@ -126,10 +150,24 @@ $('redeem-btn').addEventListener('click', () => {
 });
 $('logout-btn').addEventListener('click', async () => {
   await stopScanner();
-  sessionStorage.removeItem(PIN_KEY);
-  currentCode = null;
-  $('customer-card').classList.add('hidden');
-  showScanView(false);
+  leave();
 });
 
-showScanView(Boolean(pin()));
+setupAdmin({
+  getPin: pin,
+  onOwnPinChanged: (newPin) => sessionStorage.setItem(PIN_KEY, newPin),
+  onAuthError: handleAuthError,
+});
+
+// Reopen the session after a reload, re-checking the PIN with the database.
+async function restore() {
+  showScanView(false);
+  if (!pin()) return;
+  try {
+    enter(await rpc('staff_verify_pin', { p_pin: pin() }));
+  } catch (err) {
+    if (!handleAuthError(err)) setMsg('pin-msg', friendlyError(err));
+  }
+}
+
+restore();

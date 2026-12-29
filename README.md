@@ -17,10 +17,19 @@ Change stamps goal / reward (Supabase → SQL editor):
 update public.app_settings set stamps_goal = 8, reward_text = '1 café gratis';
 ```
 
-Change the cashier PIN:
+Staff PINs: enter `caja.html` with the owner PIN and use **Administración** to add cashiers,
+issue a new PIN (including the owner's) or deactivate someone. PINs are shown once and stored hashed.
+
+If the owner PIN is lost, set a new one from the SQL editor:
 
 ```sql
-update public.app_settings set staff_pin_hash = extensions.crypt('NEW_PIN', extensions.gen_salt('bf'));
+update public.staff_members set pin_hash = extensions.crypt('NEW_PIN', extensions.gen_salt('bf')) where is_owner;
+```
+
+Change the maximum stamps per customer per day (Colombia time):
+
+```sql
+update public.app_settings set daily_stamp_limit = 2;
 ```
 
 Customers and suggestions are in the Supabase Table Editor (`customers`, `suggestions`).

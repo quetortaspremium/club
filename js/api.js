@@ -7,6 +7,9 @@ const MESSAGES = {
   pin_invalid: 'PIN incorrecto.',
   pin_locked: 'Demasiados intentos. Espera 5 minutos.',
   too_soon: 'Ya se sumó un sello hace un momento. Espera unos segundos.',
+  daily_limit: 'Este cliente ya llegó al máximo de sellos de hoy.',
+  owner_only: 'Solo el administrador puede hacer eso.',
+  staff_not_found: 'No encontramos ese cajero.',
   not_enough_stamps: 'Todavía no completa los sellos para el premio.',
 };
 
