@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#4a3427" />
+  <title>Caja · Club Que Tortas Premium!</title>
+  <link rel="icon" href="assets/favicon.png" />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&family=Pacifico&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js" defer></script>
+</head>
+<body>
+  <main class="app">
+    <header class="hero">
+      <img src="assets/logo.png" alt="Logo Que Tortas Premium" />
+      <div>
+        <h1>Caja del club</h1>
+        <p>Solo personal autorizado</p>
+      </div>
+    </header>
+
+    <!-- PIN -->
+    <section id="view-pin" class="card">
+      <h2>Ingresa el PIN</h2>
+      <form id="pin-form">
+        <label for="pin">PIN del cajero</label>
+        <input id="pin" type="password" inputmode="numeric" autocomplete="off" maxlength="12" required />
+        <p class="msg error" id="pin-msg" aria-live="polite"></p>
+        <button class="btn" type="submit" id="pin-btn">Entrar</button>
+      </form>
+    </section>
+
+    <!-- Scan -->
+    <section id="view-scan" class="hidden">
+      <div class="card">
+        <h2>Buscar cliente</h2>
+        <p class="muted">Escanea el QR del celular del cliente o escribe su código.</p>
+        <div id="reader"></div>
+        <button class="btn" type="button" id="scan-btn">Escanear QR</button>
+        <form id="code-form" style="margin-top:14px">
+          <label for="code">Código de 6 letras</label>
+          <div class="copy-field">
+            <input id="code" autocomplete="off" autocapitalize="characters" maxlength="10" required />
+            <button class="btn" type="submit">Buscar</button>
+          </div>
+        </form>
+        <p class="msg error" id="scan-msg" aria-live="polite"></p>
+      </div>
+
+      <div class="card hidden" id="customer-card">
+        <h2 id="c-name"></h2>
+        <p class="muted">Código <strong id="c-code"></strong></p>
+        <p class="big-number" id="c-balance"></p>
+        <p class="reward-ready hidden" id="c-ready"></p>
+        <div class="actions" style="margin-top:12px">
+          <button class="btn" type="button" id="stamp-btn">+ Sumar 1 sello</button>
+          <button class="btn secondary" type="button" id="redeem-btn">Canjear premio</button>
+        </div>
+        <p class="msg" id="action-msg" aria-live="polite"></p>
+      </div>
+
+      <button class="btn ghost" type="button" id="logout-btn">Salir de la caja</button>
+    </section>
+  </main>
+
+  <script type="module" src="js/caja.js"></script>
+</body>
+</html>

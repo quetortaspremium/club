@@ -1,0 +1,34 @@
+import { CONFIG } from './config.js';
+
+const MESSAGES = {
+  consent_required: 'Debes aceptar el tratamiento de datos para continuar.',
+  already_registered: 'Ese correo o documento ya está registrado con otros datos. Escribe el mismo correo y documento que usaste la primera vez.',
+  card_not_found: 'No encontramos esa tarjeta.',
+  pin_invalid: 'PIN incorrecto.',
+  pin_locked: 'Demasiados intentos. Espera 5 minutos.',
+  too_soon: 'Ya se sumó un sello hace un momento. Espera unos segundos.',
+  not_enough_stamps: 'Todavía no completa los sellos para el premio.',
+};
+
+export function friendlyError(err) {
+  const raw = String(err?.message || err || '');
+  const key = Object.keys(MESSAGES).find((k) => raw.includes(k));
+  if (key) return MESSAGES[key];
+  if (raw.includes('check constraint') || raw.includes('violates')) {
+    return 'Revisa los datos: hay un campo con un formato no válido.';
+  }
+  return 'No pudimos conectarnos. Revisa tu internet e intenta de nuevo.';
+}
+
+export async function rpc(name, args = {}) {
+  const res = await fetch(`${CONFIG.supabaseUrl}/rest/v1/rpc/${name}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', apikey: CONFIG.supabaseKey },
+    body: JSON.stringify(args),
+  });
+  const text = await res.text();
+  const data = text ? JSON.parse(text) : null;
+  if (!res.ok) throw new Error(data?.message || `http_${res.status}`);
+  if (data && data.error) throw new Error(data.error);
+  return data;
+}
