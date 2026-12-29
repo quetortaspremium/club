@@ -24,6 +24,7 @@ suggestion box, plus a PIN-protected cashier panel to add stamps and redeem rewa
 - [x] T5 End-to-end browser check on localhost
 - [x] T6 Publish to GitHub Pages (https://quetortaspremium.github.io/club/)
 - [x] T7 Card animations, progress bar and live stamp updates (route: inline; `js/effects.js`, no libraries)
+- [x] T8 Guest home: join button first, menu/WiFi/review/suggestions open without registering (route: inline; offer text from `get_club_info`, migration 002 applied)
 
 ## Verification (2026-12-29)
 - Registration: month-without-day and missing consent blocked client-side; valid registration shows 0/8 card.
@@ -31,10 +32,11 @@ suggestion box, plus a PIN-protected cashier panel to add stamps and redeem rewa
 - REST with publishable key: `customers` select returns `[]`, direct `stamp_events` insert denied by RLS, `_check_pin` permission denied.
 - Owner confirmed the published site works; Google review link still pending.
 - T7 checked at 375x812 with mocked `get_card` responses: live stamp, 8/8 celebration, network failure during polling, polling stops on close, second tab sync, reset after redeem. Not run: reduced-motion mode, real phone.
+- T8 checked at 375x812 with mocked writes: guest options, anonymous suggestion (null token), form open/back, consent check, card after registering.
 - Test data deleted afterwards.
 
 ## Next step
-Owner pushes the animations to `main`. Before printing the QR: decide on an own domain, because
+Owner pushes the guest home to `main`. Before printing the QR: decide on an own domain, because
 GitHub Pages is not meant for running an online business and a domain keeps the printed QR valid
 if the hosting changes. Supabase Free has no backups and pauses after a week of inactivity.
 

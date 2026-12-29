@@ -18,9 +18,10 @@ let liveTimer = null;
 let lastRequest = 0;
 
 function show(view) {
-  for (const v of ['loading', 'register', 'home']) {
+  for (const v of ['loading', 'guest', 'register', 'home']) {
     $(`view-${v}`).classList.toggle('hidden', v !== view);
   }
+  $('quick-actions').classList.toggle('hidden', view === 'register');
 }
 
 function openModal(id) { $(id).classList.add('open'); }
@@ -71,7 +72,7 @@ function renderCard(data) {
 
 async function loadCard() {
   const token = localStorage.getItem(TOKEN_KEY);
-  if (!token) { show('register'); return; }
+  if (!token) { showGuest(); return; }
   const request = ++lastRequest;
   try {
     const data = await rpc('get_card', { p_token: token });
@@ -84,7 +85,7 @@ async function loadCard() {
       localStorage.removeItem(SEEN_KEY);
       card = null;
       closeModals();
-      show('register');
+      showGuest();
     } else if (card) {
       show('home'); // keep the last known card if the network fails on refresh
     } else {
@@ -124,6 +125,39 @@ function startLiveUpdates() {
 function stopLiveUpdates() {
   clearTimeout(liveTimer);
   liveTimer = null;
+}
+
+// ---------- guest ----------
+
+let offerLoaded = false;
+
+async function showGuest() {
+  show('guest');
+  if (offerLoaded) return;
+  try {
+    const { goal, reward } = await rpc('get_club_info');
+    $('join-title').textContent = `Únete al club y gana ${reward}`;
+    $('join-detail').textContent = `Junta ${goal} sellos con tus compras`;
+    offerLoaded = true;
+  } catch { /* the generic invitation stays in place */ }
+}
+
+function openRegister(recovering) {
+  $('register-title').textContent = recovering ? 'Recupera tu tarjeta' : 'Únete al club y gana premios';
+  $('register-subtitle').textContent = recovering
+    ? 'Escribe el mismo correo y documento con los que te registraste.'
+    : 'Junta sellos con cada compra y reclama tu premio.';
+  $('register-msg').textContent = '';
+  history.pushState({ register: true }, ''); // the phone's back gesture closes the form
+  show('register');
+  window.scrollTo(0, 0);
+  $('register-title').focus({ preventScroll: true });
+}
+
+function onHistoryChange() {
+  if (localStorage.getItem(TOKEN_KEY)) return;
+  if (history.state?.register) show('register');
+  else showGuest();
 }
 
 // ---------- registration ----------
@@ -166,7 +200,9 @@ async function onRegister(e) {
       p_consent_version: CONFIG.consentVersion,
     });
     localStorage.setItem(TOKEN_KEY, result.token);
+    history.replaceState(null, '');
     await loadCard();
+    window.scrollTo(0, 0);
   } catch (err) {
     $('register-msg').textContent = friendlyError(err);
   } finally {
@@ -236,6 +272,11 @@ async function onSuggest(e) {
 
 fillBirthdaySelects();
 setupLinks();
+if (history.state?.register) history.replaceState(null, ''); // a reload starts from the options
+$('join-btn').addEventListener('click', () => openRegister(false));
+$('recover-btn').addEventListener('click', () => openRegister(true));
+$('register-back').addEventListener('click', () => history.back());
+window.addEventListener('popstate', onHistoryChange);
 $('register-form').addEventListener('submit', onRegister);
 $('show-code-btn').addEventListener('click', showCode);
 $('wifi-btn').addEventListener('click', () => { $('wifi-msg').textContent = ''; openModal('modal-wifi'); });

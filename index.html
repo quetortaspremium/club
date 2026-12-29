@@ -27,10 +27,20 @@
       <p class="muted">Cargando tu tarjeta…</p>
     </section>
 
+    <!-- Guest: invitation to join -->
+    <section id="view-guest" class="hidden">
+      <button class="join" id="join-btn" type="button">
+        <span class="join-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11h16v9H4zM3 7h18v4H3zM12 7v13M12 7C9 7 7 6 7 4.5S9.5 2.5 12 7zM12 7c3 0 5-1 5-2.5S14.5 2.5 12 7z"/></svg></span>
+        <span><strong id="join-title">Únete al club y gana premios</strong><small id="join-detail">Junta sellos con tus compras</small></span>
+      </button>
+      <button class="btn ghost" id="recover-btn" type="button">¿Ya tienes tarjeta? Recupérala</button>
+    </section>
+
     <!-- Registration -->
     <section id="view-register" class="hidden">
+      <button class="btn ghost back" id="register-back" type="button">← Volver</button>
       <div class="card">
-        <h2>Únete al club y gana premios</h2>
+        <h2 id="register-title" tabindex="-1">Únete al club y gana premios</h2>
         <p class="muted" id="register-subtitle">Junta sellos con cada compra y reclama tu premio.</p>
 
         <form id="register-form" novalidate>
@@ -93,26 +103,27 @@
           Mostrar mi código en caja
         </button>
       </div>
-
-      <nav class="actions">
-        <a class="action" id="menu-link" target="_blank" rel="noopener">
-          <span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="#4a3427" stroke-width="2"><path d="M4 4h12a4 4 0 0 1 4 4v12H8a4 4 0 0 1-4-4z"/><path d="M8 9h8M8 13h8M8 17h5"/></svg></span>
-          <span>Ver menú <small>Desayunos, hamburguesas, bebidas y más</small></span>
-        </a>
-        <button class="action" id="wifi-btn" type="button">
-          <span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="#4a3427" stroke-width="2"><path d="M2 9a15 15 0 0 1 20 0M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0"/><circle cx="12" cy="19.5" r="1" fill="#4a3427"/></svg></span>
-          <span>WiFi para clientes <small>Conéctate gratis</small></span>
-        </button>
-        <a class="action" id="review-link" target="_blank" rel="noopener">
-          <span class="icon"><svg viewBox="0 0 24 24" fill="#c9a478" stroke="#4a3427" stroke-width="1.5"><path d="m12 3 2.7 5.6 6.1.8-4.4 4.3 1 6.1L12 17l-5.4 2.8 1-6.1L3.2 9.4l6.1-.8z"/></svg></span>
-          <span>Danos tu opinión en Google <small>Ayudas a otros a encontrarnos</small></span>
-        </a>
-        <button class="action" id="suggest-btn" type="button">
-          <span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="#4a3427" stroke-width="2"><path d="M4 5h16v11H8l-4 4z"/><path d="M8 9h8M8 12h5"/></svg></span>
-          <span>Buzón de sugerencias <small>Cuéntanos cómo mejorar</small></span>
-        </button>
-      </nav>
     </section>
+
+    <!-- Open to everyone, registered or not -->
+    <nav class="actions" id="quick-actions" aria-label="Opciones">
+      <a class="action" id="menu-link" target="_blank" rel="noopener">
+        <span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="#4a3427" stroke-width="2"><path d="M4 4h12a4 4 0 0 1 4 4v12H8a4 4 0 0 1-4-4z"/><path d="M8 9h8M8 13h8M8 17h5"/></svg></span>
+        <span>Ver menú <small>Desayunos, hamburguesas, bebidas y más</small></span>
+      </a>
+      <button class="action" id="wifi-btn" type="button">
+        <span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="#4a3427" stroke-width="2"><path d="M2 9a15 15 0 0 1 20 0M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0"/><circle cx="12" cy="19.5" r="1" fill="#4a3427"/></svg></span>
+        <span>WiFi para clientes <small>Conéctate gratis</small></span>
+      </button>
+      <a class="action" id="review-link" target="_blank" rel="noopener">
+        <span class="icon"><svg viewBox="0 0 24 24" fill="#c9a478" stroke="#4a3427" stroke-width="1.5"><path d="m12 3 2.7 5.6 6.1.8-4.4 4.3 1 6.1L12 17l-5.4 2.8 1-6.1L3.2 9.4l6.1-.8z"/></svg></span>
+        <span>Danos tu opinión en Google <small>Ayudas a otros a encontrarnos</small></span>
+      </a>
+      <button class="action" id="suggest-btn" type="button">
+        <span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="#4a3427" stroke-width="2"><path d="M4 5h16v11H8l-4 4z"/><path d="M8 9h8M8 12h5"/></svg></span>
+        <span>Buzón de sugerencias <small>Cuéntanos cómo mejorar</small></span>
+      </button>
+    </nav>
 
     <footer class="footer">
       Calle 5 # 25-09, esquina · 7:00 a.m. a 10:00 p.m.<br />
