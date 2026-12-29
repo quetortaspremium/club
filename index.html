@@ -82,9 +82,10 @@
 
     <!-- Home -->
     <section id="view-home" class="hidden">
-      <div class="card">
+      <div class="card stamp-card" id="stamp-card">
         <h2 id="home-greeting">Hola</h2>
-        <p class="progress-text" id="home-progress"></p>
+        <p class="progress-text" id="home-progress" aria-live="polite"></p>
+        <div class="progress-bar" aria-hidden="true"><span id="progress-fill"></span></div>
         <div class="stamps" id="stamps"></div>
         <p class="reward-ready hidden" id="reward-ready"></p>
         <button class="btn" id="show-code-btn" type="button">
@@ -125,7 +126,7 @@
   <div class="modal" id="modal-code" role="dialog" aria-modal="true" aria-labelledby="code-title">
     <div class="sheet">
       <h3 id="code-title">Tu código del club</h3>
-      <p class="muted">Muéstralo en caja cada vez que compres para sumar tu sello.</p>
+      <p class="muted">Muéstralo en caja cada vez que compres para sumar tu sello. Lo verás aparecer aquí mismo.</p>
       <div class="qr-box" id="qr-box"></div>
       <p class="code" id="code-text"></p>
       <button class="btn secondary" type="button" data-close>Cerrar</button>

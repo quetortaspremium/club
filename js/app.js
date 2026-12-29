@@ -1,13 +1,21 @@
 import { CONFIG } from './config.js';
 import { rpc, friendlyError } from './api.js';
+import { confetti, prefersReducedMotion } from './effects.js';
 
 const TOKEN_KEY = 'qtp_club_token';
+const SEEN_KEY = 'qtp_club_seen_balance';
+const LIVE_INTERVAL_MS = 4000;
+const LIVE_MAX_MS = 3 * 60 * 1000;
+const STAMP_STAGGER_MS = 140;
+const STAMP_LAND_MS = 500;
 const MONTHS = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio',
   'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
 const CUP_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="#fcf5ed" stroke-width="2"><path d="M4 9h13v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M17 10h1.5a2.5 2.5 0 0 1 0 5H17M8 3c0 1.5 1 1.5 1 3M12 3c0 1.5 1 1.5 1 3"/></svg>';
 
 const $ = (id) => document.getElementById(id);
 let card = null;
+let liveTimer = null;
+let lastRequest = 0;
 
 function show(view) {
   for (const v of ['loading', 'register', 'home']) {
@@ -16,34 +24,66 @@ function show(view) {
 }
 
 function openModal(id) { $(id).classList.add('open'); }
-function closeModals() { document.querySelectorAll('.modal.open').forEach((m) => m.classList.remove('open')); }
+function closeModals() {
+  stopLiveUpdates();
+  document.querySelectorAll('.modal.open').forEach((m) => m.classList.remove('open'));
+}
 
 // ---------- card ----------
 
+// Last balance this device displayed, so stamps earned while the page was closed still animate.
+function seenBalance() {
+  const saved = localStorage.getItem(SEEN_KEY);
+  return saved === null ? null : Number(saved);
+}
+
 function renderCard(data) {
+  const previous = seenBalance() ?? data.balance;
+  const unchanged = card && card.balance === data.balance && card.goal === data.goal && card.reward === data.reward;
   card = data;
+  if (unchanged) return; // do not restart animations on a refresh with no news
+  localStorage.setItem(SEEN_KEY, data.balance);
+
   const filled = Math.min(data.balance, data.goal);
+  const firstNew = Math.min(previous, filled);
   $('home-greeting').textContent = `Hola, ${data.first_name}`;
   $('home-progress').textContent = `${filled} / ${data.goal} sellos para ${data.reward}`;
 
   $('stamps').innerHTML = Array.from({ length: data.goal }, (_, i) =>
-    `<div class="stamp${i < filled ? ' filled' : ''}" aria-hidden="true">${CUP_ICON}</div>`).join('');
+    `<div class="stamp${i < filled ? ' filled' : ''}${i >= firstNew && i < filled ? ' just-added' : ''}"`
+    + ` style="--delay:${Math.max(0, i - firstNew) * STAMP_STAGGER_MS}ms" aria-hidden="true">${CUP_ICON}</div>`).join('');
   $('stamps').setAttribute('aria-label', `${filled} de ${data.goal} sellos`);
 
+  requestAnimationFrame(() => {
+    $('progress-fill').style.transform = `scaleX(${filled / data.goal})`;
+  });
+
   const ready = data.balance >= data.goal;
+  $('stamp-card').classList.toggle('ready', ready);
   $('reward-ready').classList.toggle('hidden', !ready);
   $('reward-ready').textContent = ready ? `¡Tu premio está listo! Pide ${data.reward} en caja.` : '';
+
+  if (ready && previous < data.goal) {
+    const landed = (filled - firstNew) * STAMP_STAGGER_MS + STAMP_LAND_MS;
+    setTimeout(() => confetti($('stamps')), landed);
+  }
 }
 
 async function loadCard() {
   const token = localStorage.getItem(TOKEN_KEY);
   if (!token) { show('register'); return; }
+  const request = ++lastRequest;
   try {
-    renderCard(await rpc('get_card', { p_token: token }));
+    const data = await rpc('get_card', { p_token: token });
+    if (request !== lastRequest) return; // a newer refresh is already on its way
     show('home');
+    renderCard(data);
   } catch (err) {
     if (String(err.message).includes('card_not_found')) {
       localStorage.removeItem(TOKEN_KEY);
+      localStorage.removeItem(SEEN_KEY);
+      card = null;
+      closeModals();
       show('register');
     } else if (card) {
       show('home'); // keep the last known card if the network fails on refresh
@@ -51,6 +91,39 @@ async function loadCard() {
       $('view-loading').innerHTML = `<p class="msg error">${friendlyError(err)}</p>`;
     }
   }
+}
+
+// While the code is on screen, watch for the stamp the cashier is about to add.
+function startLiveUpdates() {
+  stopLiveUpdates();
+  const startedAt = Date.now();
+  const balanceAtOpen = card.balance;
+
+  const tick = async () => {
+    const timer = liveTimer;
+    if (document.visibilityState === 'visible') {
+      try {
+        const data = await rpc('get_card', { p_token: localStorage.getItem(TOKEN_KEY) });
+        if (timer !== liveTimer) return; // the modal was closed meanwhile
+        if (data.balance !== balanceAtOpen) {
+          closeModals();
+          window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
+          lastRequest++; // discard any older refresh still in flight
+          setTimeout(() => renderCard(data), 300); // let the sheet slide away first
+          return;
+        }
+      } catch { /* a failed check is retried on the next tick */ }
+    }
+    if (timer === liveTimer && Date.now() - startedAt < LIVE_MAX_MS) {
+      liveTimer = setTimeout(tick, LIVE_INTERVAL_MS);
+    }
+  };
+  liveTimer = setTimeout(tick, LIVE_INTERVAL_MS);
+}
+
+function stopLiveUpdates() {
+  clearTimeout(liveTimer);
+  liveTimer = null;
 }
 
 // ---------- registration ----------
@@ -112,6 +185,7 @@ function showCode() {
   $('qr-box').innerHTML = qr.createSvgTag({ cellSize: 6, margin: 2, scalable: true });
   $('code-text').textContent = card.card_code;
   openModal('modal-code');
+  startLiveUpdates();
 }
 
 function setupLinks() {
@@ -173,7 +247,8 @@ document.querySelectorAll('.modal').forEach((m) => m.addEventListener('click', (
 
 // Refresh the stamps when the customer comes back to the tab (e.g. right after paying).
 document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'visible' && localStorage.getItem(TOKEN_KEY)) loadCard();
+  const watching = $('modal-code').classList.contains('open') && liveTimer;
+  if (document.visibilityState === 'visible' && !watching && localStorage.getItem(TOKEN_KEY)) loadCard();
 });
 
 loadCard();
