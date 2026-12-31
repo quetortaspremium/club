@@ -27,7 +27,7 @@ suggestion box, plus a PIN-protected cashier panel to add stamps and redeem rewa
 - [x] T8 Guest home: join button first, menu/WiFi/review/suggestions open without registering (route: inline; offer text from `get_club_info`, migration 002 applied)
 - [x] T9 Individual staff PINs, stamp attribution, owner section and daily limit of 2 (route: inline; `js/admin.js`, migration 003 applied)
 - [x] T10 Slim join button; registration with name, phone and birthday only; owner customer list with WhatsApp links (route: inline; `js/customers.js`, migration 004 applied)
-- [ ] T11 After publishing T10: drop `register_customer`; delete stored emails and ID numbers only if the owner confirms
+- [x] T11 After publishing T10: dropped `register_customer` (migration 005) and deleted the emails and ID numbers of the 2 earlier customers, confirmed by the owner
 
 ## Verification (2026-12-29)
 - Registration: month-without-day and missing consent blocked client-side; valid registration shows 0/8 card.
@@ -41,7 +41,7 @@ suggestion box, plus a PIN-protected cashier panel to add stamps and redeem rewa
 - Test data deleted afterwards.
 
 ## Next step
-Owner pushes `feat/customer-followup` (includes the staff PINs) to `main`, then creates one PIN per cashier and renews the owner PIN. Before printing the QR: decide on an own domain, because
+T10 is published. Owner creates one PIN per cashier and renews the owner PIN. Before printing the QR: decide on an own domain, because
 GitHub Pages is not meant for running an online business and a domain keeps the printed QR valid
 if the hosting changes. Supabase Free has no backups and pauses after a week of inactivity.
 
