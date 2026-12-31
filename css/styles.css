@@ -158,32 +158,21 @@ html, body {
   overflow: hidden;
   display: flex;
   align-items: center;
-  gap: 16px;
+  justify-content: center;
+  gap: 10px;
   width: 100%;
   border: 0;
-  border-radius: 22px;
-  padding: 22px 18px;
+  border-radius: 14px;
+  padding: 14px 16px;
   background: linear-gradient(135deg, #ffc857, #f0a02e);
   color: #3a271c;
-  box-shadow: 0 10px 24px rgba(214, 137, 28, 0.38);
-  font: 600 1rem 'Montserrat', sans-serif;
-  text-align: left;
+  box-shadow: 0 6px 16px rgba(214, 137, 28, 0.34);
+  font: 800 1.02rem 'Montserrat', sans-serif;
   cursor: pointer;
   transition: transform 0.15s ease;
 }
 .join:active { transform: scale(0.97); }
-.join strong { display: block; font-size: 1.22rem; font-weight: 800; line-height: 1.2; }
-.join small { display: block; margin-top: 5px; font-size: 0.9rem; font-weight: 600; }
-.join-icon {
-  width: 56px; height: 56px;
-  border-radius: 50%;
-  background: var(--cafe-oscuro);
-  color: #ffc857;
-  display: grid;
-  place-items: center;
-  flex-shrink: 0;
-}
-.join-icon svg { width: 30px; height: 30px; }
+.join svg { width: 24px; height: 24px; flex-shrink: 0; }
 .join::after {
   content: '';
   position: absolute;
@@ -193,7 +182,8 @@ html, body {
   transform: translateX(-100%);
   animation: shine 3.6s 1s ease-in-out infinite;
 }
-#view-guest { margin-bottom: 8px; }
+#view-guest { margin-bottom: 12px; }
+#register-recover { margin-top: 6px; }
 .back { width: auto; padding: 4px 0 12px; }
 #register-title:focus { outline: none; }
 
@@ -306,7 +296,20 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--c
 }
 .staff-row.inactive strong { opacity: 0.55; }
 .staff-buttons { display: flex; gap: 6px; }
-.events { max-height: 320px; overflow-y: auto; margin-bottom: 12px; }
+.scroll-list { max-height: 340px; overflow-y: auto; margin-bottom: 12px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
+.chip {
+  border: 2px solid var(--nude);
+  border-radius: 99px;
+  padding: 7px 12px;
+  background: var(--blanco);
+  color: var(--cafe-oscuro);
+  font: 600 0.8rem 'Montserrat', sans-serif;
+  cursor: pointer;
+}
+.chip.active { background: var(--cafe-oscuro); border-color: var(--cafe-oscuro); color: var(--crema); }
+#customer-count { font-size: 1.3rem; }
+.btn.whatsapp { background: #1f7a4d; color: #fff; text-decoration: none; }
 .event-row { padding: 8px 0; border-bottom: 1px solid var(--nude); font-size: 0.9rem; }
 .new-pin {
   display: grid;

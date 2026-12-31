@@ -14,5 +14,5 @@ export const CONFIG = {
     password: 'Majose_2210*', // Guest WiFi password (it is printed on the tables anyway).
   },
 
-  consentVersion: 'v1-2026-12',
+  consentVersion: 'v2-2026-12',
 };

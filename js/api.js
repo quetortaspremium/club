@@ -2,7 +2,11 @@ import { CONFIG } from './config.js';
 
 const MESSAGES = {
   consent_required: 'Debes aceptar el tratamiento de datos para continuar.',
-  already_registered: 'Ese correo o documento ya está registrado con otros datos. Escribe el mismo correo y documento que usaste la primera vez.',
+  phone_registered: 'Ese celular ya tiene tarjeta, pero el cumpleaños no coincide. Revísalo o pide ayuda en caja.',
+  recovery_locked: 'Demasiados intentos con ese celular. Espera una hora o pide ayuda en caja.',
+  phone_taken: 'Ese celular ya está en otra tarjeta. Revísalo o pide ayuda en caja.',
+  phone_invalid: 'Escribe tu celular: 10 números que empiezan por 3.',
+  birthday_invalid: 'Revisa la fecha de cumpleaños.',
   card_not_found: 'No encontramos esa tarjeta.',
   pin_invalid: 'PIN incorrecto.',
   pin_locked: 'Demasiados intentos. Espera 5 minutos.',

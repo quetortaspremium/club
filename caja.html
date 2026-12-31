@@ -73,6 +73,11 @@
           <button class="btn small" type="button" id="new-pin-close">Ya lo anoté</button>
         </div>
 
+        <h3>Clientes</h3>
+        <p class="big-number" id="customer-count"></p>
+        <div class="chips" id="customer-filters"></div>
+        <ul class="plain-list scroll-list" id="customer-list"></ul>
+
         <h3>Cajeros</h3>
         <ul class="plain-list" id="staff-list"></ul>
         <form id="staff-form">
@@ -85,7 +90,7 @@
         <p class="msg error" id="admin-msg" aria-live="polite"></p>
 
         <h3>Últimos movimientos</h3>
-        <ul class="plain-list events" id="event-list"></ul>
+        <ul class="plain-list scroll-list" id="event-list"></ul>
         <button class="btn secondary" type="button" id="admin-refresh">Actualizar</button>
       </div>
 

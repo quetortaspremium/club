@@ -42,6 +42,7 @@ function renderCard(data) {
   const previous = seenBalance() ?? data.balance;
   const unchanged = card && card.balance === data.balance && card.goal === data.goal && card.reward === data.reward;
   card = data;
+  $('complete-btn').classList.toggle('hidden', !data.needs_phone);
   if (unchanged) return; // do not restart animations on a refresh with no news
   localStorage.setItem(SEEN_KEY, data.balance);
 
@@ -129,24 +130,29 @@ function stopLiveUpdates() {
 
 // ---------- guest ----------
 
-let offerLoaded = false;
+const DEFAULT_OFFER = 'Junta sellos con cada compra y reclama tu premio.';
+let offer = null;
+let completing = false; // true when an existing customer is adding the missing data
 
 async function showGuest() {
   show('guest');
-  if (offerLoaded) return;
+  if (offer) return;
   try {
     const { goal, reward } = await rpc('get_club_info');
-    $('join-title').textContent = `Únete al club y gana ${reward}`;
-    $('join-detail').textContent = `Junta ${goal} sellos con tus compras`;
-    offerLoaded = true;
-  } catch { /* the generic invitation stays in place */ }
+    offer = `Junta ${goal} sellos con tus compras y gana ${reward}.`;
+    if (!completing) $('register-subtitle').textContent = offer;
+  } catch { /* the generic text stays in place */ }
 }
 
-function openRegister(recovering) {
-  $('register-title').textContent = recovering ? 'Recupera tu tarjeta' : 'Únete al club y gana premios';
-  $('register-subtitle').textContent = recovering
-    ? 'Escribe el mismo correo y documento con los que te registraste.'
-    : 'Junta sellos con cada compra y reclama tu premio.';
+function openRegister(complete) {
+  completing = complete;
+  $('register-title').textContent = complete ? 'Completa tus datos' : 'Regístrate para los sellos';
+  $('register-subtitle').textContent = complete
+    ? 'Con tu celular y cumpleaños podrás recuperar tu tarjeta si cambias de teléfono.'
+    : offer || DEFAULT_OFFER;
+  $('register-recover').classList.toggle('hidden', complete);
+  $('name-field').classList.toggle('hidden', complete);
+  $('register-btn').textContent = submitLabel();
   $('register-msg').textContent = '';
   history.pushState({ register: true }, ''); // the phone's back gesture closes the form
   show('register');
@@ -154,9 +160,11 @@ function openRegister(recovering) {
   $('register-title').focus({ preventScroll: true });
 }
 
+function submitLabel() { return completing ? 'Guardar mis datos' : 'Obtener mi tarjeta'; }
+
 function onHistoryChange() {
-  if (localStorage.getItem(TOKEN_KEY)) return;
-  if (history.state?.register) show('register');
+  if (history.state?.register && completing === Boolean(card)) show('register');
+  else if (card) show('home');
   else showGuest();
 }
 
@@ -167,15 +175,19 @@ function fillBirthdaySelects() {
   for (let d = 1; d <= 31; d++) $('f-day').add(new Option(d, d));
 }
 
+function cleanPhone(value) {
+  const digits = value.replace(/\D/g, '');
+  return digits.length === 12 && digits.startsWith('57') ? digits.slice(2) : digits;
+}
+
 function validate(form) {
-  const name = form.name.value.trim();
-  const email = form.email.value.trim();
-  const doc = form.doc.value.replace(/\D/g, '');
-  if (name.length < 3) return 'Escribe tu nombre completo.';
-  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return 'Escribe un correo válido.';
-  if (doc.length < 5 || doc.length > 12) return 'Escribe tu número de documento (solo números).';
-  if (form.month.value !== '0' && form.day.value === '0') return 'Elige también el día de tu cumpleaños.';
-  if (!$('f-consent').checked) return 'Debes autorizar el tratamiento de datos para unirte al club.';
+  if (!completing && form.name.value.trim().length < 3) return 'Escribe tu nombre completo.';
+  if (!/^3\d{9}$/.test(cleanPhone(form.phone.value))) return 'Escribe tu celular: 10 números que empiezan por 3.';
+  const month = Number(form.month.value);
+  const day = Number(form.day.value);
+  if (!month || !day) return 'Elige el mes y el día de tu cumpleaños.';
+  if (new Date(2000, month - 1, day).getMonth() !== month - 1) return 'Esa fecha de cumpleaños no existe.';
+  if (!$('f-consent').checked) return 'Debes autorizar el tratamiento de datos para continuar.';
   return null;
 }
 
@@ -186,20 +198,23 @@ async function onRegister(e) {
   $('register-msg').textContent = problem || '';
   if (problem) return;
 
+  const fields = {
+    p_phone: cleanPhone(form.phone.value),
+    p_birth_month: Number(form.month.value),
+    p_birth_day: Number(form.day.value),
+    p_whatsapp_opt_in: $('f-marketing').checked,
+    p_data_consent: $('f-consent').checked,
+    p_consent_version: CONFIG.consentVersion,
+  };
   $('register-btn').disabled = true;
-  $('register-btn').textContent = 'Creando tu tarjeta…';
+  $('register-btn').textContent = 'Guardando…';
   try {
-    const result = await rpc('register_customer', {
-      p_full_name: form.name.value.trim(),
-      p_email: form.email.value.trim(),
-      p_doc_number: form.doc.value.replace(/\D/g, ''),
-      p_birth_month: Number(form.month.value),
-      p_birth_day: Number(form.day.value),
-      p_marketing_opt_in: $('f-marketing').checked,
-      p_data_consent: $('f-consent').checked,
-      p_consent_version: CONFIG.consentVersion,
-    });
-    localStorage.setItem(TOKEN_KEY, result.token);
+    if (completing) {
+      await rpc('complete_profile', { p_token: localStorage.getItem(TOKEN_KEY), ...fields });
+    } else {
+      const result = await rpc('join_club', { p_full_name: form.name.value.trim(), ...fields });
+      localStorage.setItem(TOKEN_KEY, result.token);
+    }
     history.replaceState(null, '');
     await loadCard();
     window.scrollTo(0, 0);
@@ -207,7 +222,7 @@ async function onRegister(e) {
     $('register-msg').textContent = friendlyError(err);
   } finally {
     $('register-btn').disabled = false;
-    $('register-btn').textContent = 'Obtener mi tarjeta';
+    $('register-btn').textContent = submitLabel();
   }
 }
 
@@ -274,7 +289,7 @@ fillBirthdaySelects();
 setupLinks();
 if (history.state?.register) history.replaceState(null, ''); // a reload starts from the options
 $('join-btn').addEventListener('click', () => openRegister(false));
-$('recover-btn').addEventListener('click', () => openRegister(true));
+$('complete-btn').addEventListener('click', () => openRegister(true));
 $('register-back').addEventListener('click', () => history.back());
 window.addEventListener('popstate', onHistoryChange);
 $('register-form').addEventListener('submit', onRegister);
@@ -289,7 +304,7 @@ document.querySelectorAll('.modal').forEach((m) => m.addEventListener('click', (
 // Refresh the stamps when the customer comes back to the tab (e.g. right after paying).
 document.addEventListener('visibilitychange', () => {
   const watching = $('modal-code').classList.contains('open') && liveTimer;
-  if (document.visibilityState === 'visible' && !watching && localStorage.getItem(TOKEN_KEY)) loadCard();
+  if (document.visibilityState === 'visible' && !watching && !history.state?.register && localStorage.getItem(TOKEN_KEY)) loadCard();
 });
 
 loadCard();

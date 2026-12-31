@@ -30,30 +30,29 @@
     <!-- Guest: invitation to join -->
     <section id="view-guest" class="hidden">
       <button class="join" id="join-btn" type="button">
-        <span class="join-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11h16v9H4zM3 7h18v4H3zM12 7v13M12 7C9 7 7 6 7 4.5S9.5 2.5 12 7zM12 7c3 0 5-1 5-2.5S14.5 2.5 12 7z"/></svg></span>
-        <span><strong id="join-title">Únete al club y gana premios</strong><small id="join-detail">Junta sellos con tus compras</small></span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11h16v9H4zM3 7h18v4H3zM12 7v13M12 7C9 7 7 6 7 4.5S9.5 2.5 12 7zM12 7c3 0 5-1 5-2.5S14.5 2.5 12 7z"/></svg>
+        Regístrate para los sellos
       </button>
-      <button class="btn ghost" id="recover-btn" type="button">¿Ya tienes tarjeta? Recupérala</button>
     </section>
 
     <!-- Registration -->
     <section id="view-register" class="hidden">
       <button class="btn ghost back" id="register-back" type="button">← Volver</button>
       <div class="card">
-        <h2 id="register-title" tabindex="-1">Únete al club y gana premios</h2>
+        <h2 id="register-title" tabindex="-1">Regístrate para los sellos</h2>
         <p class="muted" id="register-subtitle">Junta sellos con cada compra y reclama tu premio.</p>
+        <p class="muted" id="register-recover">¿Ya tienes tarjeta? Escribe el mismo celular y cumpleaños y la recuperamos.</p>
 
         <form id="register-form" novalidate>
-          <label for="f-name">Nombre completo</label>
-          <input id="f-name" name="name" autocomplete="name" required minlength="3" maxlength="80" />
+          <div id="name-field">
+            <label for="f-name">Nombre completo</label>
+            <input id="f-name" name="name" autocomplete="name" required minlength="3" maxlength="80" />
+          </div>
 
-          <label for="f-email">Correo electrónico</label>
-          <input id="f-email" name="email" type="email" autocomplete="email" inputmode="email" required />
+          <label for="f-phone">Número de celular</label>
+          <input id="f-phone" name="phone" type="tel" autocomplete="tel-national" inputmode="tel" maxlength="20" placeholder="300 123 4567" required />
 
-          <label for="f-doc">Número de documento (cédula)</label>
-          <input id="f-doc" name="doc" inputmode="numeric" pattern="[0-9]{5,12}" required />
-
-          <label>Cumpleaños <span class="muted">(opcional, para tu regalo de cumpleaños)</span></label>
+          <label for="f-month">Fecha de cumpleaños</label>
           <div class="row">
             <select id="f-month" name="month" aria-label="Mes de cumpleaños">
               <option value="0">Mes</option>
@@ -65,10 +64,10 @@
 
           <div class="legal" role="note">
             <strong class="title">Tratamiento de tus datos personales</strong>
-            Tus datos se usan <strong>solo</strong> para identificarte en el club de fidelización,
-            enviarte información de Que Tortas Premium! y expedir tu <strong>factura electrónica</strong>
-            cuando la necesites (por eso pedimos tu documento). No los vendemos ni los compartimos
-            con terceros. Puedes consultarlos, corregirlos o pedir que los borremos cuando quieras.
+            Tus datos se usan <strong>solo</strong> para identificarte en el club, llevar la cuenta
+            de tus sellos y enviarte información de Que Tortas Premium! No los vendemos ni los
+            compartimos con terceros. Puedes consultarlos, corregirlos o pedir que los borremos
+            cuando quieras.
             Lee la <a href="privacidad.html" target="_blank" rel="noopener">política de tratamiento de datos</a>
             (Ley 1581 de 2012).
           </div>
@@ -80,14 +79,13 @@
 
           <label class="check">
             <input type="checkbox" id="f-marketing" />
-            <span>Quiero recibir promociones y novedades por correo (opcional).</span>
+            <span>Quiero recibir promociones y novedades por WhatsApp (opcional).</span>
           </label>
 
           <p class="msg error" id="register-msg" aria-live="polite"></p>
           <button class="btn" type="submit" id="register-btn">Obtener mi tarjeta</button>
         </form>
       </div>
-      <p class="muted" style="text-align:center">¿Ya tenías tarjeta y cambiaste de celular? Regístrate con el mismo correo y documento y la recuperamos.</p>
     </section>
 
     <!-- Home -->
@@ -102,6 +100,7 @@
           <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3"/></svg>
           Mostrar mi código en caja
         </button>
+        <button class="btn ghost hidden" id="complete-btn" type="button">Agrega tu celular a la tarjeta</button>
       </div>
     </section>
 

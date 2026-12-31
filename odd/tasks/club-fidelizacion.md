@@ -26,6 +26,8 @@ suggestion box, plus a PIN-protected cashier panel to add stamps and redeem rewa
 - [x] T7 Card animations, progress bar and live stamp updates (route: inline; `js/effects.js`, no libraries)
 - [x] T8 Guest home: join button first, menu/WiFi/review/suggestions open without registering (route: inline; offer text from `get_club_info`, migration 002 applied)
 - [x] T9 Individual staff PINs, stamp attribution, owner section and daily limit of 2 (route: inline; `js/admin.js`, migration 003 applied)
+- [x] T10 Slim join button; registration with name, phone and birthday only; owner customer list with WhatsApp links (route: inline; `js/customers.js`, migration 004 applied)
+- [ ] T11 After publishing T10: drop `register_customer`; delete stored emails and ID numbers only if the owner confirms
 
 ## Verification (2026-12-29)
 - Registration: month-without-day and missing consent blocked client-side; valid registration shows 0/8 card.
@@ -35,10 +37,11 @@ suggestion box, plus a PIN-protected cashier panel to add stamps and redeem rewa
 - T7 checked at 375x812 with mocked `get_card` responses: live stamp, 8/8 celebration, network failure during polling, polling stops on close, second tab sync, reset after redeem. Not run: reduced-motion mode, real phone.
 - T8 checked at 375x812 with mocked writes: guest options, anonymous suggestion (null token), form open/back, consent check, card after registering.
 - T9 database rules checked in a rolled-back transaction (attribution, owner-only access, 20 s guard, daily limit, next day, redeem, PIN reset, deactivation, lockout); page checked at 375x812 with mocked responses. Not run: simultaneous scans, real phone.
+- T10 database rules checked in a rolled-back transaction (recovery by phone + birthday, 5-attempt lock, invalid data, consent, owner-only list, opt-out); pages checked at 375x812 with mocked responses. Not run: opening WhatsApp on a real phone.
 - Test data deleted afterwards.
 
 ## Next step
-Owner pushes the staff PINs to `main`, then creates one PIN per cashier and renews the owner PIN. Before printing the QR: decide on an own domain, because
+Owner pushes `feat/customer-followup` (includes the staff PINs) to `main`, then creates one PIN per cashier and renews the owner PIN. Before printing the QR: decide on an own domain, because
 GitHub Pages is not meant for running an online business and a domain keeps the printed QR valid
 if the hosting changes. Supabase Free has no backups and pauses after a week of inactivity.
 

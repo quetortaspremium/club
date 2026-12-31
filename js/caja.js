@@ -1,5 +1,5 @@
 import { rpc, friendlyError } from './api.js';
-import { hideNewPin, loadAdmin, setupAdmin } from './admin.js';
+import { clearAdmin, loadAdmin, setupAdmin } from './admin.js';
 
 // The PIN lives only in this tab's session and is re-checked by the database on every action.
 const PIN_KEY = 'qtp_staff_pin';
@@ -34,9 +34,7 @@ function leave() {
   sessionStorage.removeItem(PIN_KEY);
   currentCode = null;
   isOwner = false;
-  hideNewPin();
-  $('staff-list').replaceChildren();
-  $('event-list').replaceChildren();
+  clearAdmin();
   $('admin').classList.add('hidden');
   $('customer-card').classList.add('hidden');
   showScanView(false);

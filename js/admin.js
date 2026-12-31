@@ -1,5 +1,7 @@
 // Owner-only section of the cashier page: staff PINs and recent activity.
 import { rpc, friendlyError } from './api.js';
+import { clearCustomers, loadCustomers, setupCustomers } from './customers.js';
+import { el, smallButton } from './dom.js';
 
 const $ = (id) => document.getElementById(id);
 const DATE_FORMAT = new Intl.DateTimeFormat('es-CO', {
@@ -13,20 +15,6 @@ let onAuthError = () => false;
 function setMsg(text, kind = 'error') {
   $('admin-msg').className = `msg ${kind}`;
   $('admin-msg').textContent = text;
-}
-
-function el(tag, className, text) {
-  const node = document.createElement(tag);
-  if (className) node.className = className;
-  if (text !== undefined) node.textContent = text;
-  return node;
-}
-
-function smallButton(text, onClick) {
-  const button = el('button', 'btn secondary small', text);
-  button.type = 'button';
-  button.addEventListener('click', () => run(button, onClick));
-  return button;
 }
 
 async function run(button, action) {
@@ -48,7 +36,7 @@ function showNewPin({ name, new_pin: newPin }) {
   $('new-pin').scrollIntoView({ block: 'center' });
 }
 
-export function hideNewPin() {
+function hideNewPin() {
   $('new-pin').classList.add('hidden');
   $('new-pin-value').textContent = '';
 }
@@ -75,9 +63,9 @@ function staffRow(member) {
     el('small', 'muted', member.active ? `Sellos hoy: ${member.stamps_today}` : 'Desactivado'),
   );
   const buttons = el('div', 'staff-buttons');
-  if (member.active) buttons.append(smallButton('Nuevo PIN', () => resetPin(member)));
+  if (member.active) buttons.append(smallButton('Nuevo PIN', (button) => run(button, () => resetPin(member))));
   if (!member.is_owner) {
-    buttons.append(smallButton(member.active ? 'Desactivar' : 'Activar', () => toggleActive(member)));
+    buttons.append(smallButton(member.active ? 'Desactivar' : 'Activar', (button) => run(button, () => toggleActive(member))));
   }
   row.append(info, buttons);
   return row;
@@ -95,6 +83,7 @@ function eventRow(event) {
 
 export async function loadAdmin() {
   try {
+    await loadCustomers(getPin());
     const { staff, events } = await rpc('owner_overview', { p_pin: getPin() });
     $('staff-list').replaceChildren(...staff.map(staffRow));
     $('event-list').replaceChildren(...(events.length
@@ -105,8 +94,23 @@ export async function loadAdmin() {
   }
 }
 
+export function clearAdmin() {
+  hideNewPin();
+  clearCustomers();
+  setMsg('');
+  $('staff-list').replaceChildren();
+  $('event-list').replaceChildren();
+}
+
 export function setupAdmin(options) {
   ({ getPin, onOwnPinChanged, onAuthError } = options);
+  setupCustomers({
+    run,
+    stopPromotions: async (id) => {
+      await rpc('owner_stop_promotions', { p_pin: getPin(), p_customer_id: id });
+      await loadCustomers(getPin());
+    },
+  });
   $('staff-form').addEventListener('submit', (e) => {
     e.preventDefault();
     const name = $('staff-name').value.trim();
