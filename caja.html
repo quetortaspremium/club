@@ -9,15 +9,20 @@
   <link rel="icon" href="assets/favicon.png" />
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&family=Pacifico&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/styles.css" />
+  <link rel="stylesheet" href="css/caja.css" />
   <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js" defer></script>
 </head>
 <body>
-  <main class="app">
+  <main class="app" id="till">
     <header class="hero">
       <img src="assets/logo.png" alt="Logo Que Tortas Premium" />
       <div>
         <h1>Caja del club</h1>
         <p>Solo personal autorizado</p>
+      </div>
+      <div class="session hidden" id="session">
+        <span>En caja: <strong id="staff-current"></strong></span>
+        <button class="btn secondary small" type="button" id="logout-btn">Salir</button>
       </div>
     </header>
 
@@ -34,9 +39,9 @@
 
     <!-- Scan -->
     <section id="view-scan" class="hidden">
-      <p class="staff-name">En caja: <strong id="staff-current"></strong></p>
+      <div class="counter">
       <div class="card">
-        <h2>Buscar cliente</h2>
+        <h2>Sumar sellos</h2>
         <p class="muted">Escanea el QR del celular del cliente o escribe su código.</p>
         <div id="reader"></div>
         <button class="btn" type="button" id="scan-btn">Escanear QR</button>
@@ -62,39 +67,61 @@
         <p class="msg" id="action-msg" aria-live="polite"></p>
       </div>
 
-      <div class="card hidden" id="admin">
-        <h2>Administración</h2>
-        <p class="muted">Solo se ve con tu PIN de administrador.</p>
-
-        <div class="new-pin hidden" id="new-pin" aria-live="polite">
-          <strong id="new-pin-name"></strong>
-          <span id="new-pin-value"></span>
-          <small>Anótalo ahora: no se vuelve a mostrar.</small>
-          <button class="btn small" type="button" id="new-pin-close">Ya lo anoté</button>
-        </div>
-
-        <h3>Clientes</h3>
-        <p class="big-number" id="customer-count"></p>
-        <div class="chips" id="customer-filters"></div>
-        <ul class="plain-list scroll-list" id="customer-list"></ul>
-
-        <h3>Cajeros</h3>
-        <ul class="plain-list" id="staff-list"></ul>
-        <form id="staff-form">
-          <label for="staff-name">Agregar cajero</label>
-          <div class="copy-field">
-            <input id="staff-name" autocomplete="off" maxlength="40" placeholder="Nombre" required />
-            <button class="btn" type="submit" id="staff-add">Crear PIN</button>
-          </div>
-        </form>
-        <p class="msg error" id="admin-msg" aria-live="polite"></p>
-
-        <h3>Últimos movimientos</h3>
-        <ul class="plain-list scroll-list" id="event-list"></ul>
-        <button class="btn secondary" type="button" id="admin-refresh">Actualizar</button>
       </div>
 
-      <button class="btn ghost" type="button" id="logout-btn">Salir de la caja</button>
+      <div class="card admin hidden" id="admin">
+        <div class="tab-bar">
+          <div class="tabs" role="tablist" aria-label="Administración">
+            <button class="tab" type="button" role="tab" id="tab-customers" aria-controls="panel-customers">Clientes</button>
+            <button class="tab" type="button" role="tab" id="tab-staff" aria-controls="panel-staff">Cajeros</button>
+            <button class="tab" type="button" role="tab" id="tab-events" aria-controls="panel-events">Movimientos</button>
+          </div>
+          <button class="btn secondary small" type="button" id="admin-refresh">Actualizar</button>
+        </div>
+        <p class="msg error" id="admin-msg" aria-live="polite"></p>
+
+        <section class="panel" id="panel-customers" role="tabpanel" aria-labelledby="tab-customers">
+          <div class="stats" id="customer-filters"></div>
+          <input id="customer-search" type="search" autocomplete="off" placeholder="Buscar por nombre o código" aria-label="Buscar cliente" />
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead><tr><th>Cliente</th><th>Sellos</th><th>Premios</th><th>Última visita</th><th>Mensaje</th></tr></thead>
+              <tbody id="customer-list"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="panel" id="panel-staff" role="tabpanel" aria-labelledby="tab-staff">
+          <div class="new-pin hidden" id="new-pin" aria-live="polite">
+            <strong id="new-pin-name"></strong>
+            <span id="new-pin-value"></span>
+            <small>Anótalo ahora: no se vuelve a mostrar.</small>
+            <button class="btn small" type="button" id="new-pin-close">Ya lo anoté</button>
+          </div>
+          <form id="staff-form">
+            <label for="staff-name">Agregar cajero</label>
+            <div class="copy-field">
+              <input id="staff-name" autocomplete="off" maxlength="40" placeholder="Nombre" required />
+              <button class="btn" type="submit" id="staff-add">Crear PIN</button>
+            </div>
+          </form>
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead><tr><th>Cajero</th><th>Sellos hoy</th><th>Acciones</th></tr></thead>
+              <tbody id="staff-list"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="panel" id="panel-events" role="tabpanel" aria-labelledby="tab-events">
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead><tr><th>Fecha</th><th>Movimiento</th><th>Cliente</th><th>Cajero</th></tr></thead>
+              <tbody id="event-list"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
     </section>
   </main>
 

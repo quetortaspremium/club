@@ -19,6 +19,8 @@ function setMsg(id, text, kind = 'error') {
 function showScanView(on) {
   $('view-pin').classList.toggle('hidden', on);
   $('view-scan').classList.toggle('hidden', !on);
+  $('session').classList.toggle('hidden', !on);
+  $('till').classList.toggle('owner', on && isOwner);
 }
 
 function enter(staff) {

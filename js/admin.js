@@ -1,9 +1,10 @@
 // Owner-only section of the cashier page: staff PINs and recent activity.
 import { rpc, friendlyError } from './api.js';
 import { clearCustomers, loadCustomers, setupCustomers } from './customers.js';
-import { el, smallButton } from './dom.js';
+import { cell, el, emptyRow, smallButton } from './dom.js';
 
 const $ = (id) => document.getElementById(id);
+const TABS = ['customers', 'staff', 'events'];
 const DATE_FORMAT = new Intl.DateTimeFormat('es-CO', {
   timeZone: 'America/Bogota', day: '2-digit', month: 'short', hour: 'numeric', minute: '2-digit',
 });
@@ -56,29 +57,48 @@ async function toggleActive(member) {
 }
 
 function staffRow(member) {
-  const row = el('li', `staff-row${member.active ? '' : ' inactive'}`);
-  const info = el('div');
-  info.append(
-    el('strong', '', member.name),
-    el('small', 'muted', member.active ? `Sellos hoy: ${member.stamps_today}` : 'Desactivado'),
-  );
-  const buttons = el('div', 'staff-buttons');
+  const row = el('tr', member.active ? '' : 'inactive');
+  const buttons = el('div', 'row-buttons');
   if (member.active) buttons.append(smallButton('Nuevo PIN', (button) => run(button, () => resetPin(member))));
   if (!member.is_owner) {
     buttons.append(smallButton(member.active ? 'Desactivar' : 'Activar', (button) => run(button, () => toggleActive(member))));
   }
-  row.append(info, buttons);
+  const name = cell('', member.name);
+  if (!member.active) name.append(el('small', '', 'Desactivado'));
+  row.append(name, cell('Sellos hoy', member.stamps_today), cell('', buttons));
   return row;
 }
 
 function eventRow(event) {
-  const row = el('li', 'event-row');
-  const what = event.kind === 'stamp' ? 'Sello' : 'Premio canjeado';
+  const row = el('tr');
   row.append(
-    el('strong', '', `${what} · ${event.customer} (${event.card_code})`),
-    el('small', 'muted', `${event.staff} · ${DATE_FORMAT.format(new Date(event.created_at))}`),
+    cell('', DATE_FORMAT.format(new Date(event.created_at))),
+    cell('', event.kind === 'stamp' ? 'Sello' : 'Premio canjeado'),
+    cell('Cliente', `${event.customer} (${event.card_code})`),
+    cell('Cajero', event.staff),
   );
   return row;
+}
+
+function selectTab(name, focus = false) {
+  for (const tab of TABS) {
+    const selected = tab === name;
+    $(`tab-${tab}`).setAttribute('aria-selected', selected);
+    $(`tab-${tab}`).tabIndex = selected ? 0 : -1;
+    $(`panel-${tab}`).hidden = !selected;
+  }
+  if (focus) $(`tab-${name}`).focus();
+}
+
+function setupTabs() {
+  TABS.forEach((tab, i) => {
+    $(`tab-${tab}`).addEventListener('click', () => selectTab(tab));
+    $(`tab-${tab}`).addEventListener('keydown', (e) => {
+      const step = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+      if (step) selectTab(TABS[(i + step + TABS.length) % TABS.length], true);
+    });
+  });
+  selectTab(TABS[0]);
 }
 
 export async function loadAdmin() {
@@ -88,7 +108,7 @@ export async function loadAdmin() {
     $('staff-list').replaceChildren(...staff.map(staffRow));
     $('event-list').replaceChildren(...(events.length
       ? events.map(eventRow)
-      : [el('li', 'muted', 'Todavía no hay movimientos.')]));
+      : [emptyRow(4, 'Todavía no hay movimientos.')]));
   } catch (err) {
     if (!onAuthError(err)) setMsg(friendlyError(err));
   }
@@ -97,6 +117,7 @@ export async function loadAdmin() {
 export function clearAdmin() {
   hideNewPin();
   clearCustomers();
+  selectTab(TABS[0]);
   setMsg('');
   $('staff-list').replaceChildren();
   $('event-list').replaceChildren();
@@ -104,6 +125,7 @@ export function clearAdmin() {
 
 export function setupAdmin(options) {
   ({ getPin, onOwnPinChanged, onAuthError } = options);
+  setupTabs();
   setupCustomers({
     run,
     stopPromotions: async (id) => {
